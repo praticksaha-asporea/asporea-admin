@@ -82,10 +82,21 @@ export const updateUserApi: (
   },
 );
 
-export const deleteUserApi: (id: number | string) => Promise<ApiResponse<UserResponseData>> =
-  catchAsync(
-    async (id: number | string): Promise<AxiosResponse<ApiResponse<UserResponseData>>> => {
-      const res = await httpsCall.delete(`/users/${id}`);
-      return res;
-    },
-  );
+// export const deleteUserApi: (id: number | string) => Promise<ApiResponse<UserResponseData>> =
+//   catchAsync(
+//     async (id: number | string): Promise<AxiosResponse<ApiResponse<UserResponseData>>> => {
+//       const res = await httpsCall.delete(`/users/${id}`);
+//       return res;
+//     },
+//   );
+
+export const deleteUserApi: (
+  id: number | string,
+) => Promise<ApiResponse<any>> = catchAsync(
+  async (id: number | string): Promise<AxiosResponse<ApiResponse<any>>> => {
+    const res = await httpsCall.delete(`/admin/user/delete`, {
+      params: { id },
+    });
+    return res;
+  },
+);
