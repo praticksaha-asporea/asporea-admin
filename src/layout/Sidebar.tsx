@@ -10,6 +10,7 @@ import {
   UploadCloud,
   Link2,
   Bell,
+  FileSpreadsheet,
 } from "lucide-react";
 import logo from "../assets/asporeaLogo.png";
 
@@ -60,6 +61,7 @@ const Sidebar = ({ isOpen, setIsOpen }: SidebarProps) => {
     },
     { name: "External Sources", icon: Link2, path: "/external-sources" },
     { name: "Reminders", icon: Bell, path: "/reminders" },
+    { name: "Client Questionnaire", icon: FileSpreadsheet, path: "/client-questionnaire" },
   ];
   
 

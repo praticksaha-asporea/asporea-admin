@@ -33,6 +33,7 @@ const AdminCandidateDetail = lazy(() => import("./pages/Inquiries/AdminCandidate
 const RemindersList = lazy(() => import("./pages/Reminders/RemindersList"));
 import CountriesPage from "./pages/Positions/CountriesPage"; 
 import PathwaysPage from "./pages/Pathways/PathwaysPage";
+const ClientQuestionnaire = lazy(() => import("./pages/ClientQuestionnaire/ClientQuestionnaire"));
 function App() {
   return (
    <BrowserRouter>
@@ -79,8 +80,7 @@ function App() {
             <Route path="/countries" element={<CountriesPage />} />
             <Route path="/pathways" element={<PathwaysPage />} />
             <Route path="/reminders" element={<RemindersList />} />
-
-
+            <Route path="/client-questionnaire" element={<ClientQuestionnaire />} />
           </Route>
         </Route>
         <Route path="*" element={<NotFound />} />
