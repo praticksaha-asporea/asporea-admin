@@ -18,6 +18,7 @@ import {
   ChevronDown,
   Check,
   Sparkles,
+  Pencil,
 } from "lucide-react";
 import LoadingSpinner from "../../components/UI/loadingSpinner/LoadingSpinner";
 import {
@@ -1012,6 +1013,7 @@ const ClientQuestionnaire: React.FC = () => {
     handleDownloadOfficialPdf,
     editingTemplateId,
     openCreateModal,
+    openEditModal,
   } = useClientQuestionnaire();
 
   const countryOptions: DropdownOption[] = [
@@ -1199,6 +1201,14 @@ const ClientQuestionnaire: React.FC = () => {
                       >
                         <Copy className="w-3.5 h-3.5 text-gray-500" />
                         Copy Link
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(tpl)}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-semibold shadow-[0_3px_12px_rgba(245,158,11,0.12)] hover:shadow-[0_6px_16px_rgba(245,158,11,0.2)] transition-all duration-200 cursor-pointer"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                        Edit
                       </button>
                     </div>
                   </div>
