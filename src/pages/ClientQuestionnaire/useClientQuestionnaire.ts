@@ -20,8 +20,7 @@ import type {
 } from "../../types/payloads/questionnaire/questionnaire.payloads";
 
 const PUBLIC_PORTAL_URL = (
-  import.meta.env.VITE_PUBLIC_PORTAL_URL ||
-  "https://boarding.talentmobility.world"
+  import.meta.env.VITE_PUBLIC_PORTAL_URL
 ).replace(/\/$/, "");
 
 export const PRESET_BANNER_COUNTRIES = [
@@ -332,8 +331,7 @@ export function useClientQuestionnaire() {
       `------------------------------------------`,
       ...item.answers.map(
         (a) =>
-          `(${a.code}) ${a.questionText}: *${a.answer}*${
-            a.extraDetail ? ` (${a.extraDetail})` : ""
+          `(${a.code}) ${a.questionText}: *${a.answer}*${a.extraDetail ? ` (${a.extraDetail})` : ""
           }`
       ),
     ];
@@ -348,6 +346,9 @@ export function useClientQuestionnaire() {
       hour: "2-digit",
       minute: "2-digit",
     });
+    const fileName = `${item.country} - ${item.referenceNo}`
+      .replace(/[\\/:*?"<>|]/g, "-")
+      .trim();
 
     const escapeHtml = (str: string) =>
       String(str || "")
@@ -362,8 +363,8 @@ export function useClientQuestionnaire() {
           ans.answer === "Yes"
             ? "#dcfce7; color:#166534; border:1px solid #86efac"
             : ans.answer === "No"
-            ? "#fee2e2; color:#991b1b; border:1px solid #fca5a5"
-            : "#f1f5f9; color:#334155; border:1px solid #cbd5e1";
+              ? "#fee2e2; color:#991b1b; border:1px solid #fca5a5"
+              : "#f1f5f9; color:#334155; border:1px solid #cbd5e1";
 
         return `
           <tr>
@@ -373,23 +374,22 @@ export function useClientQuestionnaire() {
               <span style="display:inline-block; padding:3px 10px; border-radius:6px; font-size:11px; font-weight:700; background:${badgeBg};">
                 ${escapeHtml(ans.answer)}
               </span>
-              ${
-                ans.extraDetail
-                  ? `<div style="margin-top:4px; font-size:11px; font-weight:600; color:#92400e; background:#fffbeb; border:1px solid #fde68a; padding:2px 8px; border-radius:5px; display:inline-block;">${escapeHtml(ans.extraDetail)}</div>`
-                  : ""
-              }
+              ${ans.extraDetail
+            ? `<div style="margin-top:4px; font-size:11px; font-weight:600; color:#92400e; background:#fffbeb; border:1px solid #fde68a; padding:2px 8px; border-radius:5px; display:inline-block;">${escapeHtml(ans.extraDetail)}</div>`
+            : ""
+          }
             </td>
           </tr>
         `;
       })
       .join("");
-
+    // console.log(`${escapeHtml(item.country)} - ${escapeHtml(item.referenceNo)}`);
     const printHtml = `
       <!DOCTYPE html>
       <html>
         <head>
           <meta charset="utf-8" />
-          <title>${escapeHtml(item.referenceNo)} - ${escapeHtml(item.clientDetails.companyName)}</title>
+          <title>${escapeHtml(fileName)}</title>
           <style>
             @page {
               size: A4;
@@ -538,14 +538,13 @@ export function useClientQuestionnaire() {
               <span>Required Position / Trade</span>
               <strong>${escapeHtml(item.clientDetails.jobCategory)}</strong>
             </div>
-            ${
-              item.clientDetails.email
-                ? `<div class="client-item" style="grid-column: span 2;">
+            ${item.clientDetails.email
+        ? `<div class="client-item" style="grid-column: span 2;">
                     <span>Official Email</span>
                     <strong>${escapeHtml(item.clientDetails.email)}</strong>
                   </div>`
-                : ""
-            }
+        : ""
+      }
           </div>
 
           <table>
@@ -590,6 +589,22 @@ export function useClientQuestionnaire() {
     doc.close();
 
     const triggerPrint = () => {
+      const originalTitle = document.title;
+      let restored = false;
+
+      const restore = () => {
+        if (restored) return;
+        restored = true;
+        document.title = originalTitle;
+        window.removeEventListener("afterprint", restore);
+        iframe.contentWindow?.removeEventListener("afterprint", restore);
+      };
+
+      document.title = fileName; // the print dialog uses this as the default filename
+      window.addEventListener("afterprint", restore);
+      iframe.contentWindow?.addEventListener("afterprint", restore);
+      setTimeout(restore, 60_000); // safety net if afterprint never fires
+
       iframe.contentWindow?.focus();
       iframe.contentWindow?.print();
     };
