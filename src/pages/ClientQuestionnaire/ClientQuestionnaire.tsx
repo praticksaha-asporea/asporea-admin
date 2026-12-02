@@ -1425,132 +1425,135 @@ const ClientQuestionnaire: React.FC = () => {
         onSubmitFormat={handleCreateFormat}
       />
 
-      {/* MODAL 3: CEO / MANAGEMENT FULL SUMMARY SHEET */}
-      {selectedResponse && (
-        <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4 animate-modal-backdrop">
-          <div className="bg-white/95 backdrop-blur-xl rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-[0_26px_65px_rgba(15,23,42,0.24)] overflow-hidden animate-modal-card">
-            <div className="flex items-center justify-between px-6 py-4 bg-linear-to-r from-slate-50 to-blue-50/70">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-[#0D80F2]">
-                    {selectedResponse.referenceNo}
-                  </span>
-                  <span className="text-xs font-semibold text-gray-500">
-                    {selectedResponse.country} •{" "}
-                    {new Date(selectedResponse.submittedAt).toLocaleString(
-                      "en-IN"
-                    )}
-                  </span>
-                </div>
-                <h3 className="text-lg font-bold text-gray-900 mt-1">
-                  {selectedResponse.clientDetails.companyName}
-                </h3>
-              </div>
-              <button
-                onClick={() => setSelectedResponse(null)}
-                className="p-1.5 rounded-full hover:bg-gray-200/70 text-gray-500 cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="p-6 overflow-y-auto space-y-4 custom-scrollbar">
-              {/* Client Metadata Card */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-blue-50/60 p-4 rounded-2xl shadow-[0_3px_12px_rgba(13,128,242,0.06)] text-xs">
+     {/* MODAL 3: CEO / MANAGEMENT FULL SUMMARY SHEET */}
+      {selectedResponse &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div className="fixed inset-0 z-9999 bg-slate-950/60 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 overflow-y-auto animate-modal-backdrop">
+            <div className="relative my-auto bg-white/95 backdrop-blur-xl rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-[0_28px_75px_rgba(2,6,23,0.45)] overflow-hidden animate-modal-card">
+              <div className="flex items-center justify-between px-6 py-4 bg-linear-to-r from-slate-50 to-blue-50/70">
                 <div>
-                  <span className="text-gray-500 block">Contact Person</span>
-                  <strong className="text-gray-900">
-                    {selectedResponse.clientDetails.contactPerson}
-                  </strong>
-                </div>
-                <div>
-                  <span className="text-gray-500 block">WhatsApp</span>
-                  <strong className="text-gray-900">
-                    {selectedResponse.clientDetails.whatsappNumber}
-                  </strong>
-                </div>
-                <div>
-                  <span className="text-gray-500 block">Position / Trade</span>
-                  <strong className="text-gray-900">
-                    {selectedResponse.clientDetails.jobCategory}
-                  </strong>
-                </div>
-                <div>
-                  <span className="text-gray-500 block">Email</span>
-                  <strong className="text-gray-900">
-                    {selectedResponse.clientDetails.email || "N/A"}
-                  </strong>
-                </div>
-              </div>
-
-              {/* Questions & Answers Sheet */}
-              <div className="divide-y divide-gray-100 rounded-2xl shadow-[0_4px_20px_rgba(15,23,42,0.05)] overflow-hidden bg-white">
-                {selectedResponse.answers.map((ans) => (
-                  <div
-                    key={ans.code}
-                    className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50/80 transition-colors"
-                  >
-                    <div className="text-sm text-gray-800">
-                      <span className="font-bold text-[#0D80F2] mr-1.5">
-                        ({ans.code})
-                      </span>
-                      {ans.questionText}
-                    </div>
-                    <div className="shrink-0 flex items-center gap-2">
-                      <span
-                        className={`px-3 py-1 rounded-lg text-xs font-bold ${
-                          ans.answer === "Yes"
-                            ? "bg-emerald-100 text-emerald-800"
-                            : ans.answer === "No"
-                            ? "bg-rose-100 text-rose-800"
-                            : "bg-gray-100 text-gray-700"
-                        }`}
-                      >
-                        {ans.answer}
-                      </span>
-                      {ans.extraDetail && (
-                        <span className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 shadow-2xs">
-                          {ans.extraDetail}
-                        </span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-[#0D80F2]">
+                      {selectedResponse.referenceNo}
+                    </span>
+                    <span className="text-xs font-semibold text-gray-500">
+                      {selectedResponse.country} •{" "}
+                      {new Date(selectedResponse.submittedAt).toLocaleString(
+                        "en-IN"
                       )}
-                    </div>
+                    </span>
                   </div>
-                ))}
+                  <h3 className="text-lg font-bold text-gray-900 mt-1">
+                    {selectedResponse.clientDetails.companyName}
+                  </h3>
+                </div>
+                <button
+                  onClick={() => setSelectedResponse(null)}
+                  className="p-1.5 rounded-full hover:bg-gray-200/70 text-gray-500 cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="p-6 overflow-y-auto space-y-4 custom-scrollbar">
+                {/* Client Metadata Card */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-blue-50/60 p-4 rounded-2xl shadow-[0_3px_12px_rgba(13,128,242,0.06)] text-xs">
+                  <div>
+                    <span className="text-gray-500 block">Contact Person</span>
+                    <strong className="text-gray-900">
+                      {selectedResponse.clientDetails.contactPerson}
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="text-gray-500 block">WhatsApp</span>
+                    <strong className="text-gray-900">
+                      {selectedResponse.clientDetails.whatsappNumber}
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="text-gray-500 block">Position / Trade</span>
+                    <strong className="text-gray-900">
+                      {selectedResponse.clientDetails.jobCategory}
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="text-gray-500 block">Email</span>
+                    <strong className="text-gray-900">
+                      {selectedResponse.clientDetails.email || "N/A"}
+                    </strong>
+                  </div>
+                </div>
+
+                {/* Questions & Answers Sheet */}
+                <div className="divide-y divide-gray-100 rounded-2xl shadow-[0_4px_20px_rgba(15,23,42,0.05)] overflow-hidden bg-white">
+                  {selectedResponse.answers.map((ans) => (
+                    <div
+                      key={ans.code}
+                      className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50/80 transition-colors"
+                    >
+                      <div className="text-sm text-gray-800">
+                        <span className="font-bold text-[#0D80F2] mr-1.5">
+                          ({ans.code})
+                        </span>
+                        {ans.questionText}
+                      </div>
+                      <div className="shrink-0 flex items-center gap-2">
+                        <span
+                          className={`px-3 py-1 rounded-lg text-xs font-bold ${
+                            ans.answer === "Yes"
+                              ? "bg-emerald-100 text-emerald-800"
+                              : ans.answer === "No"
+                              ? "bg-rose-100 text-rose-800"
+                              : "bg-gray-100 text-gray-700"
+                          }`}
+                        >
+                          {ans.answer}
+                        </span>
+                        {ans.extraDetail && (
+                          <span className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 shadow-2xs">
+                            {ans.extraDetail}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="px-6 py-4 flex flex-wrap justify-end gap-2.5 bg-slate-50/80">
+                <button
+                  onClick={() => {
+                    navigator.clipboard.writeText(
+                      formatSummaryForCopy(selectedResponse)
+                    );
+                    toast.success(
+                      "Formatted summary copied! Ready to paste on WhatsApp/Email."
+                    );
+                  }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white shadow-sm hover:shadow text-xs font-semibold text-gray-700 cursor-pointer"
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                  Copy WhatsApp Summary
+                </button>
+                <button
+                  onClick={() => handleDownloadOfficialPdf(selectedResponse)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm cursor-pointer"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  Download Official PDF
+                </button>
+                <button
+                  onClick={() => setSelectedResponse(null)}
+                  className="px-5 py-2 rounded-xl bg-[#0D80F2] text-white text-xs font-semibold shadow-sm cursor-pointer"
+                >
+                  Close
+                </button>
               </div>
             </div>
-
-            <div className="px-6 py-4 flex flex-wrap justify-end gap-2.5 bg-slate-50/80">
-              <button
-                onClick={() => {
-                  navigator.clipboard.writeText(
-                    formatSummaryForCopy(selectedResponse)
-                  );
-                  toast.success(
-                    "Formatted summary copied! Ready to paste on WhatsApp/Email."
-                  );
-                }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white shadow-sm hover:shadow text-xs font-semibold text-gray-700 cursor-pointer"
-              >
-                <Copy className="w-3.5 h-3.5" />
-                Copy WhatsApp Summary
-              </button>
-              <button
-                onClick={() => handleDownloadOfficialPdf(selectedResponse)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm cursor-pointer"
-              >
-                <Printer className="w-3.5 h-3.5" />
-                Download Official PDF
-              </button>
-              <button
-                onClick={() => setSelectedResponse(null)}
-                className="px-5 py-2 rounded-xl bg-[#0D80F2] text-white text-xs font-semibold shadow-sm cursor-pointer"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 };
