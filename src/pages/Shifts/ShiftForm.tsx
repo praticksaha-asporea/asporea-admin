@@ -1,24 +1,20 @@
-import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft, Save, CheckCircle2,
-  CalendarDays, Plus, Edit3, Trash2,
+  CalendarDays, Plus, Edit3, Trash2, X, Clock,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useShiftForm } from "./useShiftForm";
 import TimePicker from "../../components/UI/timePicker/TimePicker";
 
-const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-
 const ShiftForm = () => {
-  const navigate = useNavigate();
   const {
-    formik, loading, fetching, isEdit,
-    currentSchedule, setCurrentSchedule, editingIndex,
-    addOrUpdateSchedule,
-    editSchedule, removeSchedule, cancelEditSchedule,
+    formik, loading, fetching, isEdit, editingIndex, currentSchedule,
+    DAYS, NUMBER_FIELDS, previewSlots, isCustom, formatTime,
+    updateSchedule, setNumberField, toggleScheduleDay,
+    addBreak, updateBreak, removeBreak, removeSlot, resetSlots,
+    handleAddSchedule, editSchedule, removeSchedule, cancelEditSchedule, goToShifts, resetGapOverrides, hasGapOverrides, getGapAfter, isGapCustomised, commitGap
   } = useShiftForm();
 
-  // ── Fetch skeleton ─────────────────────────────────────────────────────────
   if (fetching) {
     return (
       <div className="max-w-4xl mx-auto pb-20 animate-pulse space-y-8">
@@ -29,18 +25,6 @@ const ShiftForm = () => {
     );
   }
 
-  const handleAddSchedule = () => {
-    if (!currentSchedule.startTime || !currentSchedule.endTime || currentSchedule.days.length === 0) {
-      console.error("Please select at least one day and fill Start / End time.");
-      return;
-    }
-    if (currentSchedule.endTime <= currentSchedule.startTime) {
-      console.error("End time must be after start time. Overnight shifts are not allowed.");
-      return;
-    }
-    addOrUpdateSchedule();
-  };
-
   return (
     <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="max-w-4xl mx-auto pb-20">
 
@@ -48,7 +32,7 @@ const ShiftForm = () => {
       <div className="mb-8 flex items-center justify-between bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
         <button
           type="button"
-          onClick={() => navigate("/shifts")}
+          onClick={goToShifts}
           className="w-12 h-12 bg-gray-50 rounded-2xl flex items-center justify-center text-gray-500 hover:text-gray-900 hover:bg-gray-100 transition-all"
         >
           <ArrowLeft className="w-5 h-5" />
@@ -72,20 +56,11 @@ const ShiftForm = () => {
         </button>
       </div>
 
-      {/* ── API error banner ── */}
-      {/* {apiError && (
-        <div className="mb-6 px-5 py-4 bg-red-50 border border-red-200 rounded-2xl text-sm font-bold text-red-600">
-          {apiError}
-        </div>
-      )} */}
-
       <div className="space-y-8">
 
-
+        {/* ── Shift name ── */}
         <div className="bg-white p-8 rounded-4xl shadow-[0_8px_30px_-12px_rgba(0,0,0,0.04)] border border-gray-100 relative overflow-hidden">
           <div className="absolute top-0 left-0 w-1.5 h-full bg-[#0054a6]"></div>
-
-
           <div className="space-y-2">
             <label className="text-xs font-bold text-gray-500 uppercase tracking-widest pl-2">
               Shift Name <span className="text-red-500">*</span>
@@ -95,8 +70,8 @@ const ShiftForm = () => {
               placeholder="e.g. Developer Regular Shift"
               {...formik.getFieldProps("shiftName")}
               className={`w-full px-6 py-4 bg-gray-50 focus:bg-white border-2 rounded-2xl outline-none font-black text-xl text-gray-800 transition-all ${formik.touched.shiftName && formik.errors.shiftName
-                  ? "border-red-400"
-                  : "border-transparent focus:border-gray-200"
+                ? "border-red-400"
+                : "border-transparent focus:border-gray-200"
                 }`}
             />
             {formik.touched.shiftName && formik.errors.shiftName && (
@@ -105,6 +80,7 @@ const ShiftForm = () => {
           </div>
         </div>
 
+        {/* ── Schedule builder ── */}
         <div className="bg-white p-8 rounded-4xl shadow-[0_8px_30px_-12px_rgba(0,0,0,0.04)] border border-gray-100 relative overflow-hidden">
           <div className="absolute top-0 left-0 w-1.5 h-full bg-[#fc7728]"></div>
 
@@ -130,37 +106,160 @@ const ShiftForm = () => {
 
           <div className="space-y-8">
 
-            {/* Time + Break */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {/* Shift timings */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <TimePicker
                 label="Start Time"
                 required
                 value={currentSchedule.startTime}
-                onChange={(val) => setCurrentSchedule((p) => ({ ...p, startTime: val }))}
+                onChange={(val) => updateSchedule({ startTime: val })}
               />
-
               <TimePicker
                 label="End Time"
                 required
                 value={currentSchedule.endTime}
-                onChange={(val) => setCurrentSchedule((p) => ({ ...p, endTime: val }))}
+                onChange={(val) => updateSchedule({ endTime: val })}
               />
+            </div>
 
-              <div className="space-y-2">
-                <label className="text-xs font-bold text-gray-500 uppercase tracking-widest pl-2">Break</label>
-                <select
-                  value={currentSchedule.breakTime}
-                  onChange={(e) => setCurrentSchedule((p) => ({ ...p, breakTime: e.target.value }))}
-                  className="w-full px-6 py-4 bg-gray-50 border-2 border-transparent focus:border-gray-200 rounded-2xl outline-none font-bold text-gray-700 appearance-none cursor-pointer focus:bg-white transition-all"
+            {/* Slot rules */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {NUMBER_FIELDS.map((f) => (
+                <div className="space-y-2" key={f.key}>
+                  <label className="text-xs font-bold text-gray-500 uppercase tracking-widest pl-2">
+                    {f.label}
+                  </label>
+                  <input
+                    type="number"
+                    min={f.min}
+                    value={currentSchedule[f.key]}
+                    onChange={(e) => setNumberField(f.key, e.target.value)}
+                    className="w-full px-6 py-4 bg-gray-50 border-2 border-transparent focus:border-gray-200 rounded-2xl outline-none font-bold text-gray-700 focus:bg-white transition-all"
+                  />
+                </div>
+              ))}
+            </div>
+
+            {/* Breaks */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-bold text-gray-500 uppercase tracking-widest pl-2">
+                  Breaks (no slots during these)
+                </label>
+                <button
+                  type="button"
+                  onClick={addBreak}
+                  className="flex items-center gap-1 text-xs font-bold text-[#0D80F2] hover:bg-blue-50 px-3 py-1.5 rounded-lg"
                 >
-                  <option value="" disabled>Select Break</option>
-                  <option value="None">No Break</option>
-                  <option value="15 Mins">15 Mins</option>
-                  <option value="30 Mins">30 Mins</option>
-                  <option value="45 Mins">45 Mins</option>
-                  <option value="1 Hour">1 Hour</option>
-                </select>
+                  <Plus className="w-4 h-4" /> Add Break
+                </button>
               </div>
+
+              {currentSchedule.breaks.length === 0 && (
+                <p className="text-xs text-gray-400 pl-2">No breaks added.</p>
+              )}
+
+              {currentSchedule.breaks.map((b, i) => (
+                <div
+                  key={i}
+                  className="grid grid-cols-1 md:grid-cols-[1.2fr_1fr_1fr_auto] gap-3 items-end bg-gray-50 p-3 rounded-2xl"
+                >
+                  <input
+                    type="text"
+                    placeholder="Label (e.g. Lunch Break)"
+                    value={b.label}
+                    onChange={(e) => updateBreak(i, { label: e.target.value })}
+                    className="px-4 py-3 bg-white border border-gray-200 rounded-xl outline-none text-sm font-bold text-gray-700"
+                  />
+                  <TimePicker label="From" value={b.from} onChange={(val) => updateBreak(i, { from: val })} />
+                  <TimePicker label="To" value={b.to} onChange={(val) => updateBreak(i, { to: val })} />
+                  <button
+                    type="button"
+                    onClick={() => removeBreak(i)}
+                    className="p-3 bg-red-50 text-red-500 hover:bg-red-100 rounded-xl"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            {/* Slot preview */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-bold text-gray-500 uppercase tracking-widest pl-2">
+                  Slot Preview ({previewSlots.length}){isCustom && " · custom list"}
+                </label>
+                {isCustom && (
+                  <button
+                    type="button"
+                    onClick={resetSlots}
+                    className="text-xs font-bold text-[#fc7728] hover:bg-orange-50 px-3 py-1.5 rounded-lg"
+                  >
+                    Reset to auto
+                  </button>
+                )}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 bg-gray-50 p-4 rounded-3xl border border-gray-100 min-h-14">
+                {previewSlots.length === 0 && (
+                  <span className="text-xs text-gray-400">Fill start, end and duration to see slots.</span>
+                )}
+
+                {previewSlots.map((s, i) => (
+                  <div
+                    key={`${s.from}-${i}`}
+                    className="flex items-center justify-between gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2"
+                  >
+                    <span className="flex items-center gap-1.5 text-xs font-bold text-gray-700">
+                      <Clock className="w-3 h-3 text-gray-400" />
+                      {formatTime(s.from)} – {formatTime(s.to)}
+                    </span>
+
+                    <div className="flex items-center gap-2">
+                      {i < previewSlots.length - 1 && (
+                        <label
+                          title={`Gap after slot ${i + 1}`}
+                          className={`flex items-center gap-1 text-[10px] font-bold ${isGapCustomised(i) ? "text-[#fc7728]" : "text-gray-400"}`}
+                        >
+                          gap
+                          <input
+                            type="number"
+                            min={0}
+                            key={`${i}-${getGapAfter(i)}`}
+                            defaultValue={getGapAfter(i)}
+                            onBlur={(e) => commitGap(i, e.target.value)}
+                            onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+                            className={`w-12 px-1 py-1 text-center bg-white border rounded-md outline-none ${isGapCustomised(i) ? "border-[#fc7728]" : "border-gray-200"}`}
+                          />
+                          m
+                        </label>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => removeSlot(i)}
+                        className="p-0.5 text-gray-400 hover:text-red-500"
+                        title="Remove this slot"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {!isCustom && hasGapOverrides && (
+                <button
+                  type="button"
+                  onClick={resetGapOverrides}
+                  className="text-xs font-bold text-[#fc7728] hover:bg-orange-50 px-3 py-1.5 rounded-lg"
+                >
+                  Reset gaps to default
+                </button>
+              )}
+              <p className="text-[11px] text-gray-400 pl-2">
+                Removing a slot switches this schedule to a custom list. If you change the rules
+                afterwards, click "Reset to auto" to regenerate.
+              </p>
             </div>
 
             {/* Applicable Days */}
@@ -171,12 +270,10 @@ const ShiftForm = () => {
                   const isSelected = currentSchedule.days.includes(d);
                   return (
                     <button
-                      type="button" key={d}
-                      onClick={() => {
-                        const next = isSelected ? currentSchedule.days.filter(day => day !== d) : [...currentSchedule.days, d];
-                        setCurrentSchedule({ ...currentSchedule, days: next });
-                      }}
-                      className={`flex-1 min-w-17.5 py-3.5 rounded-2xl text-sm font-bold transition-all flex flex-col items-center gap-1 ${isSelected ? 'bg-white text-gray-900 shadow-sm border border-gray-200' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-100 border border-transparent'}`}
+                      type="button"
+                      key={d}
+                      onClick={() => toggleScheduleDay(d)}
+                      className={`flex-1 min-w-17.5 py-3.5 rounded-2xl text-sm font-bold transition-all flex flex-col items-center gap-1 ${isSelected ? "bg-white text-gray-900 shadow-sm border border-gray-200" : "text-gray-400 hover:text-gray-600 hover:bg-gray-100 border border-transparent"}`}
                     >
                       {isSelected && <CheckCircle2 className="w-4 h-4 text-[#fc7728]" />}
                       {d}
@@ -195,7 +292,6 @@ const ShiftForm = () => {
               {editingIndex !== null ? <CheckCircle2 className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
               {editingIndex !== null ? "Update Schedule" : "Add Schedule"}
             </button>
-
           </div>
         </div>
 
@@ -229,12 +325,22 @@ const ShiftForm = () => {
                       <div>
                         <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Timings</p>
                         <p className="text-sm font-black text-gray-800">
-                          {sch.startTime} <span className="text-gray-400 mx-1">→</span> {sch.endTime}
+                          {formatTime(sch.startTime)} <span className="text-gray-400 mx-1">→</span> {formatTime(sch.endTime)}
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Break</p>
-                        <p className="text-sm font-bold text-[#0D80F2]">{sch.breakTime || "None"}</p>
+                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Slots</p>
+                        <p className="text-sm font-bold text-[#0D80F2]">
+                          {sch.slotDuration} min
+                          {Number(sch.gapMinutes) > 0 && ` + ${sch.gapMinutes} gap`}
+                          {" · "}
+                          {sch.slots?.length ? `${sch.slots.length} slots` : "auto"}
+                        </p>
+                        {sch.breaks?.length > 0 && (
+                          <p className="text-[10px] text-gray-400 mt-0.5">
+                            {sch.breaks.length} break{sch.breaks.length > 1 ? "s" : ""}
+                          </p>
+                        )}
                       </div>
                     </div>
                     <div className="absolute top-4 right-4 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -260,7 +366,7 @@ const ShiftForm = () => {
           </div>
         )}
 
-        {/* ── Schedules required error (shown when trying to submit with none) ── */}
+        {/* ── Schedules required error ── */}
         {formik.touched.schedules && formik.errors.schedules &&
           typeof formik.errors.schedules === "string" &&
           formik.values.schedules.length === 0 && (
