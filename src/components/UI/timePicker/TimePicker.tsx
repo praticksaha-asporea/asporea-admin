@@ -11,8 +11,8 @@ interface TimePickerProps {
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-const HOURS   = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
-const MINUTES = ["00", "15", "30", "45"];
+const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
+const MINUTES = ["00", "05", "10", "15", "20", "25", "30", "35", "40", "45", "50", "55"];
 
 function parseTime(value: string): { h: string; m: string } {
   const [h = "08", m = "00"] = (value ?? "").split(":");
@@ -28,12 +28,12 @@ function parseTime(value: string): { h: string; m: string } {
 const TimePicker = ({ value, onChange, label, required }: TimePickerProps) => {
   const { h, m } = parseTime(value);
 
-  const handleHour   = (e: React.ChangeEvent<HTMLSelectElement>) => onChange(`${e.target.value}:${m}`);
+  const handleHour = (e: React.ChangeEvent<HTMLSelectElement>) => onChange(`${e.target.value}:${m}`);
   const handleMinute = (e: React.ChangeEvent<HTMLSelectElement>) => onChange(`${h}:${e.target.value}`);
 
   // display label: "08:30 AM" style
   const displayHour = Number(h);
-  const ampm  = displayHour >= 12 ? "PM" : "AM";
+  const ampm = displayHour >= 12 ? "PM" : "AM";
   const hour12 = displayHour % 12 === 0 ? 12 : displayHour % 12;
 
   return (
