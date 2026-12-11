@@ -1227,7 +1227,7 @@ const ClientQuestionnaire: React.FC = () => {
                 <Search className="w-4 h-4 text-[#0D80F2] ml-4 shrink-0" />
                 <input
                   type="text"
-                  placeholder="Search by Ref ID, Company, Contact Person, or WhatsApp..."
+                  placeholder="Search by Ref ID, uniqueEntityId, Company, Contact Person, or WhatsApp..."
                   value={keyword}
                   onChange={(e) => {
                     setKeyword(e.target.value);

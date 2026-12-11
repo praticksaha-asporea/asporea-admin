@@ -446,6 +446,7 @@ const UserForm = () => {
                       <option value="finance">Finance</option>
                       <option value="coordinator">Coordinator</option>
                       <option value="branch_head">Branch Head</option>
+                      <option value="bdm">Business Development Manager</option>
                     </select>
                   </div>
                   {formik.touched.role && formik.errors.role && (

@@ -26,6 +26,7 @@ const filterConfigs: FilterConfig[] = [
       { label: "Finance", value: "finance" },
       { label: "Coordinator", value: "coordinator" },
       { label: "Branch Head", value: "branch_head" },
+      { label: "Business Development Manager", value: "bdm" },  
     ],
   },
   {
