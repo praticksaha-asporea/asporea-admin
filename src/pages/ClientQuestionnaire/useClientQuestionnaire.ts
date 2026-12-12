@@ -199,7 +199,7 @@ export function useClientQuestionnaire() {
       ? ` ${custom.contactPerson.trim()}`
       : "";
 
-    const message = `Hello${greetingTarget}! Greetings from *Asporea Human Resource Consultants*.\n\nTo help us provide you with accurate and transparent information regarding the *${tpl.country}* recruitment opportunity, we request you to review and confirm the initial employment and cost-related details.\n\nPlease click the link below to submit your details:\n${link}\n\nWe kindly request you to provide clear and accurate information for each point to ensure complete transparency throughout the recruitment process.`;
+    const message = `Hello! Greetings from *Asporea Human Resource Consultants*.\n\nTo ensure accurate and transparent information regarding the *${tpl.country} recruitment opportunity*, we request you to review and confirm the initial employment and cost-related details.\n\n*Submit Your Details:*\n\n${link}\n\nKindly provide clear and accurate information for each point to ensure transparency throughout the recruitment process.\n\n*Employer Company Registration*\n\nIf you wish to register your company details with us, please use the link below:\n\nhttps://talentmobility.world/employer/kyc/\n\nThank you for your cooperation.\n\n*Team Asporea Human Resource Consultants*`;
 
     const cleanPhone = (custom?.whatsappNumber || "").replace(/\D/g, "");
     const waUrl = cleanPhone
