@@ -20,7 +20,7 @@ import type {
 } from "../../types/payloads/questionnaire/questionnaire.payloads";
 
 const PUBLIC_PORTAL_URL = (
-  import.meta.env.VITE_PUBLIC_PORTAL_URL
+  import.meta.env.VITE_PUBLIC_CLIENT_PORTAL
 ).replace(/\/$/, "");
 
 export const PRESET_BANNER_COUNTRIES = [
@@ -167,7 +167,7 @@ export function useClientQuestionnaire() {
       jobCategory?: string;
     }
   ) => {
-    const url = new URL(`${PUBLIC_PORTAL_URL}/questionnaire/${slug}`);
+    const url = new URL(`${PUBLIC_PORTAL_URL}/employer/questionnaire/${slug}`);
     if (custom) {
       url.searchParams.set("mode", "personalized");
       if (custom.companyName?.trim())
