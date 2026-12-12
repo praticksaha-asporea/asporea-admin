@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
-import { lazy } from "react";
+import { lazy, Suspense } from "react";
 import ProtectedRoute from "./route/ProtectedRoute";
 import Login from "./pages/Login";
 const Dashboard = lazy(() => import("./pages/Dashboard"));
@@ -17,6 +17,7 @@ const ProfileForm = lazy(() => import("./pages/Profile/ProfileForm"));
 const TypesList = lazy(() => import("./pages/Document/Types/TypesList"));
 const TypeForm = lazy(() => import("./pages/Document/Types/TypeForm"));
 const PositionsList = lazy(() => import("./pages/Positions/PositionsList"));
+import { AsporeaLoader } from "./components/common/AsporeaLoader";
 const PositionForm = lazy(() => import("./pages/Positions/PositionForm"));
 const GeneralSettings = lazy(() => import("./pages/GeneralSettings/GeneralSettings"));
 const QuestionList = lazy(() => import("./pages/Assessment/Questions/QuestionList"));
@@ -30,6 +31,7 @@ const ExternalSources = lazy(() => import("./pages/ExternalSources"));
 const SourceForm = lazy(() => import("./pages/ExternalSources/SourceForm"));
 const AllInquiriesList = lazy(() => import("./pages/Inquiries/AllInquiriesList"));
 const AdminCandidateDetail = lazy(() => import("./pages/Inquiries/AdminCandidateDetail"));
+const KycRequests = lazy(() => import("./pages/ClientQuestionnaire/KycRequests"));
 const RemindersList = lazy(() => import("./pages/Reminders/RemindersList"));
 import CountriesPage from "./pages/Positions/CountriesPage"; 
 import PathwaysPage from "./pages/Pathways/PathwaysPage";
@@ -37,6 +39,7 @@ const ClientQuestionnaire = lazy(() => import("./pages/ClientQuestionnaire/Clien
 function App() {
   return (
    <BrowserRouter>
+   <Suspense fallback={<AsporeaLoader fullScreen size="lg" />}>
       <Routes>
         <Route path="/" element={<Navigate to="/login" replace />} />
         <Route path="/login" element={<Login />} />
@@ -81,10 +84,12 @@ function App() {
             <Route path="/pathways" element={<PathwaysPage />} />
             <Route path="/reminders" element={<RemindersList />} />
             <Route path="/client-questionnaire" element={<ClientQuestionnaire />} />
+            <Route path="/kyc-requests" element={<KycRequests />} />
           </Route>
         </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>
+      </Suspense>
       <Toaster position="top-center" />
     </BrowserRouter>
   );

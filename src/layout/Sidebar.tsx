@@ -61,7 +61,14 @@ const Sidebar = ({ isOpen, setIsOpen }: SidebarProps) => {
     },
     { name: "External Sources", icon: Link2, path: "/external-sources" },
     { name: "Reminders", icon: Bell, path: "/reminders" },
-    { name: "Client Questionnaire", icon: FileSpreadsheet, path: "/client-questionnaire" },
+   {
+      name: "Client Management",
+      icon: FileSpreadsheet,
+      subItems: [
+        { name: "Questionnaires", path: "/client-questionnaire" },
+        { name: "KYC Requests", path: "/kyc-requests" },
+      ],
+    },
   ];
   
 
